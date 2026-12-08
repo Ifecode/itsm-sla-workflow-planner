@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITSM SLA &amp; Workflow Automation Planner</title>
+  <meta name="description" content="Client-side ITSM incident priority board, workflow automation ROI matrix, and executive Weekly Operating Pack builder by Ifeoluwa Aluko." />
+  <meta name="theme-color" content="#F6F7FB" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="work-bars" aria-hidden="true">
+          <span class="bar-red"></span>
+          <span class="bar-amber"></span>
+          <span class="bar-green"></span>
+        </div>
+        <div>
+          <span class="brand-name">ITSM &amp; Workflow Ops Board</span>
+          <span class="brand-sub">Service delivery, SLA triage, and automation ROI</span>
+        </div>
+      </div>
+
+      <nav class="board-tabs" role="tablist" aria-label="Operations workspace boards">
+        <button id="tab-sla" class="board-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-sla">Incident &amp; SLA Board</button>
+        <button id="tab-automation" class="board-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-automation">Automation ROI</button>
+        <button id="tab-pack" class="board-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-pack">Weekly Operating Pack</button>
+        <button id="tab-guide" class="board-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-guide">How to Use</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-wrap">
+    <section class="page-intro" aria-labelledby="workspace-heading">
+      <div>
+        <h1 id="workspace-heading">IT service triage and workflow automation workspace</h1>
+        <p class="intro-copy">
+          Classify incidents using ITIL priority rules, click any status cell to cycle live queue metrics, rank manual processes by payback speed, and compile your weekly executive report.
+          <button id="btn-open-guide" class="guide-inline-trigger" type="button">New here? Read the 2-minute guide</button>
+        </p>
+      </div>
+      <div id="status-toast" class="toast-slot" aria-live="polite" role="status"></div>
+    </section>
+
+    <!-- PANEL 1: INCIDENT & SLA BOARD -->
+    <section id="panel-sla" class="board-panel" role="tabpanel" aria-labelledby="tab-sla">
+      <div class="kpi-strip" aria-label="Service desk performance metrics">
+        <article class="kpi-tile tile-green">
+          <span class="kpi-label">First-Contact Resolution</span>
+          <strong id="kpi-fcr-rate" class="kpi-num">0%</strong>
+          <span class="kpi-hint">Target benchmark: 90%+ (98% peak ops)</span>
+        </article>
+        <article class="kpi-tile tile-blue">
+          <span class="kpi-label">SLA Compliance Rate</span>
+          <strong id="kpi-sla-compliance" class="kpi-num">0%</strong>
+          <span class="kpi-hint">Tickets resolved or tracking within target</span>
+        </article>
+        <article class="kpi-tile tile-amber">
+          <span class="kpi-label">Mean Time to Resolve</span>
+          <strong id="kpi-mttr" class="kpi-num">0 hrs</strong>
+          <span class="kpi-hint">Average turnaround across closed tickets</span>
+        </article>
+        <article class="kpi-tile tile-red">
+          <span class="kpi-label">Open Active Queue</span>
+          <strong id="kpi-open-queue" class="kpi-num">0</strong>
+          <span class="kpi-hint">Active incidents awaiting resolution</span>
+        </article>
+      </div>
+
+      <article id="sla-calculator-card" class="board-card">
+        <div class="card-head">
+          <div>
+            <h2>ITIL Priority &amp; SLA Estimator</h2>
+            <p class="card-desc">Choose Impact and Urgency to compute response target, resolution window, and log directly onto the board.</p>
+          </div>
+          <span id="calc-priority-pill" class="priority-pill prio-p2">P2 High</span>
+        </div>
+
+        <form id="sla-calc-form" class="calc-grid" novalidate>
+          <label class="field field-wide">
+            <span>Incident or Service Request Summary</span>
+            <input id="calc-summary" name="summary" type="text" autocomplete="off" required placeholder="e.g. Microsoft 365 SSO loop blocking Finance team logins…" />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="calc-category" name="category">
+              <option value="M365 & Identity">M365 &amp; Identity</option>
+              <option value="Finance & ERP">Finance &amp; ERP</option>
+              <option value="Network">Network</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Access & Onboarding">Access &amp; Onboarding</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Business Impact</span>
+            <select id="calc-impact" name="impact">
+              <option value="Company-Wide">Company-Wide</option>
+              <option value="Department" selected>Department</option>
+              <option value="Individual">Individual</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Urgency</span>
+            <select id="calc-urgency" name="urgency">
+              <option value="High" selected>High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Assigned Owner</span>
+            <input id="calc-owner" name="owner" type="text" autocomplete="off" value="Ifeoluwa A." placeholder="e.g. Ifeoluwa A.…" />
+          </label>
+
+          <div class="sla-preview-bar">
+            <div class="sla-rule-item">
+              <span class="rule-label">First Response Target</span>
+              <strong id="calc-response-sla" class="rule-val">30 mins</strong>
+            </div>
+            <div class="sla-rule-item">
+              <span class="rule-label">Resolution SLA</span>
+              <strong id="calc-resolution-sla" class="rule-val">8 hrs</strong>
+            </div>
+            <div class="sla-rule-item rule-escalation">
+              <span class="rule-label">Escalation Policy</span>
+              <strong id="calc-escalation-rule" class="rule-val">Notify Department Champion + Tier 2 owner within 30 min.</strong>
+            </div>
+            <button id="btn-log-ticket" class="btn btn-brand" type="submit">Add to incident board</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="board-card">
+        <div class="board-toolbar">
+          <div class="toolbar-left">
+            <label class="filter-box">
+              <span class="sr-only">Search tickets</span>
+              <input id="sla-search" name="slaSearch" type="search" autocomplete="off" placeholder="Search ticket ID, summary, or owner…" />
+            </label>
+            <label class="filter-box">
+              <span class="sr-only">Filter by priority</span>
+              <select id="sla-priority-filter" name="slaPriority">
+                <option value="all">All Priorities</option>
+                <option value="P1">P1 Critical</option>
+                <option value="P2">P2 High</option>
+                <option value="P3">P3 Medium</option>
+                <option value="P4">P4 Low</option>
+              </select>
+            </label>
+            <label class="filter-box">
+              <span class="sr-only">Filter by category</span>
+              <select id="sla-category-filter" name="slaCategory">
+                <option value="all">All Categories</option>
+                <option value="M365 & Identity">M365 &amp; Identity</option>
+                <option value="Finance & ERP">Finance &amp; ERP</option>
+                <option value="Network">Network</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Access & Onboarding">Access &amp; Onboarding</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-right">
+            <button id="btn-export-sla-csv" class="btn btn-outline" type="button">Export queue CSV</button>
+            <button id="btn-reset-sla" class="btn btn-ghost" type="button">Reset board</button>
+          </div>
+        </div>
+
+        <p class="board-tip">Tip: Click any colored Status cell below to cycle between <strong>New</strong>, <strong>Working on it</strong>, <strong>Escalated</strong>, and <strong>Resolved FCR</strong>.</p>
+
+        <div id="sla-board-groups" class="groups-stack"></div>
+      </article>
+    </section>
+
+    <!-- PANEL 2: AUTOMATION ROI & PRIORITY MATRIX -->
+    <section id="panel-automation" class="board-panel" role="tabpanel" aria-labelledby="tab-automation" hidden>
+      <div class="kpi-strip" aria-label="Workflow automation ROI metrics">
+        <article class="kpi-tile tile-blue">
+          <span class="kpi-label">Hours Reclaimed / Month</span>
+          <strong id="kpi-hours-month" class="kpi-num">0 hrs</strong>
+          <span class="kpi-hint">Monthly manual capacity unlocked</span>
+        </article>
+        <article class="kpi-tile tile-green">
+          <span class="kpi-label">Annual Labor Value</span>
+          <strong id="kpi-annual-value" class="kpi-num">$0</strong>
+          <span class="kpi-hint">Projected 12-month productivity gain</span>
+        </article>
+        <article class="kpi-tile tile-purple">
+          <span class="kpi-label">Quick Win Candidates</span>
+          <strong id="kpi-quick-wins" class="kpi-num">0</strong>
+          <span class="kpi-hint">High savings + low build effort</span>
+        </article>
+        <article class="kpi-tile tile-amber">
+          <span class="kpi-label">Average Payback</span>
+          <strong id="kpi-avg-payback" class="kpi-num">0 wks</strong>
+          <span class="kpi-hint">Mean weeks to recoup build hours</span>
+        </article>
+      </div>
+
+      <div class="automation-split">
+        <article class="board-card">
+          <div class="card-head">
+            <div>
+              <h2>Impact vs. Effort Automation Matrix</h2>
+              <p class="card-desc">Click any point to inspect or edit that workflow on the right.</p>
+            </div>
+            <label class="currency-pill" for="roi-currency">
+              <span class="sr-only">ROI display currency</span>
+              <select id="roi-currency" name="roiCurrency">
+                <option value="USD">USD ($)</option>
+                <option value="NGN">NGN (₦)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </label>
+          </div>
+          <div class="matrix-frame">
+            <svg id="roi-matrix-svg" viewBox="0 0 560 380" class="matrix-svg" role="img" aria-label="2 by 2 workflow automation impact versus effort scatter chart"></svg>
+          </div>
+          <div id="roi-matrix-legend" class="matrix-legend"></div>
+        </article>
+
+        <article class="board-card">
+          <div class="card-head">
+            <div>
+              <h2 id="wf-form-title">Add or Edit Workflow Candidate</h2>
+              <p class="card-desc">Model time savings, automation coverage, and build payback before engineering begins.</p>
+            </div>
+            <button id="btn-new-wf" class="btn btn-outline btn-sm" type="button">New workflow</button>
+          </div>
+
+          <form id="workflow-form" class="wf-form-grid" novalidate>
+            <input type="hidden" id="wf-edit-id" value="" />
+            <label class="field wf-wide">
+              <span>Manual Process Name</span>
+              <input id="wf-name" name="wfName" type="text" autocomplete="off" required placeholder="e.g. Monthly SaaS Seat Reclamation…" />
+            </label>
+            <label class="field">
+              <span>Department</span>
+              <input id="wf-dept" name="wfDept" type="text" autocomplete="off" required placeholder="IT Operations…" />
+            </label>
+            <label class="field">
+              <span>Runs / Month</span>
+              <input id="wf-runs" name="wfRuns" type="number" min="1" step="1" required value="4" />
+            </label>
+            <label class="field">
+              <span>Minutes / Run</span>
+              <input id="wf-minutes" name="wfMinutes" type="number" min="1" step="1" required value="60" />
+            </label>
+            <label class="field">
+              <span>Staff Involved</span>
+              <input id="wf-people" name="wfPeople" type="number" min="1" step="1" required value="1" />
+            </label>
+            <label class="field">
+              <span>Hourly Cost (<span id="wf-currency-hint">USD</span>)</span>
+              <input id="wf-hourly-cost" name="wfHourlyCost" type="number" min="1" step="0.5" required value="22" />
+            </label>
+            <label class="field">
+              <span>Automation Coverage (%)</span>
+              <input id="wf-coverage" name="wfCoverage" type="number" min="10" max="100" step="5" required value="80" />
+            </label>
+            <label class="field">
+              <span>Estimated Build Hours</span>
+              <input id="wf-build-hours" name="wfBuildHours" type="number" min="1" step="1" required value="10" />
+            </label>
+            <label class="field">
+              <span>Effort Score (1 Easy to 5 Complex)</span>
+              <input id="wf-effort" name="wfEffort" type="number" min="1" max="5" step="0.5" required value="2" />
+            </label>
+
+            <div class="wf-live-preview">
+              <div><span>Monthly Hours Saved</span><strong id="wf-preview-hours">0 hrs</strong></div>
+              <div><span>Annual Savings</span><strong id="wf-preview-savings">$0</strong></div>
+              <div><span>Payback Window</span><strong id="wf-preview-payback">0 wks</strong></div>
+              <div><span>Priority Quadrant</span><strong id="wf-preview-quadrant">Quick Win</strong></div>
+            </div>
+
+            <div class="wf-actions">
+              <button id="btn-save-wf" class="btn btn-brand" type="submit">Save workflow</button>
+            </div>
+          </form>
+        </article>
+      </div>
+
+      <article class="board-card">
+        <div class="card-head">
+          <div>
+            <h2>Ranked Automation Backlog</h2>
+            <p class="card-desc">Sorted with Quick Wins and fastest payback workflows at the top.</p>
+          </div>
+          <button id="btn-export-roi-csv" class="btn btn-outline" type="button">Export ROI CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="monday-table" aria-label="Ranked automation backlog">
+            <thead>
+              <tr>
+                <th>Process Name</th>
+                <th>Department</th>
+                <th>Hours / Mo</th>
+                <th>Annual Savings</th>
+                <th>Payback</th>
+                <th>Quadrant</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workflow-table-body"></tbody>
+          </table>
+          <div id="workflow-empty-state" class="empty-note" hidden>No automation candidates yet. Add one above to calculate ROI.</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL 3: WEEKLY OPERATING PACK -->
+    <section id="panel-pack" class="board-panel" role="tabpanel" aria-labelledby="tab-pack" hidden>
+      <div class="pack-grid">
+        <article class="board-card">
+          <div class="card-head">
+            <div>
+              <h2>Leadership Context Inputs</h2>
+              <p class="card-desc">Live metrics pull automatically from your Incident Board and Automation Backlog.</p>
+            </div>
+          </div>
+
+          <div class="pack-fields">
+            <label class="field">
+              <span>Reporting Period</span>
+              <input id="pack-week" name="packWeek" type="text" autocomplete="off" value="Week of Dec 8, 2026" />
+            </label>
+            <label class="field">
+              <span>Prepared By</span>
+              <input id="pack-author" name="packAuthor" type="text" autocomplete="off" value="Ifeoluwa Aluko" />
+            </label>
+            <label class="field">
+              <span>Key Operational Wins</span>
+              <textarea id="pack-wins" name="packWins" rows="3">Maintained high first-contact resolution across M365 and VPN endpoints; prepared SharePoint Operating Pack automation blueprint.</textarea>
+            </label>
+            <label class="field">
+              <span>Active Blockers &amp; Risks</span>
+              <textarea id="pack-blockers" name="packBlockers" rows="3">Floor 2 fiber failover VLAN switch port flapping requires scheduled ISP maintenance window; FIRS TaxPro gateway timeout being monitored.</textarea>
+            </label>
+            <label class="field">
+              <span>Decisions Requested from Leadership</span>
+              <textarea id="pack-decisions" name="packDecisions" rows="2">Approve 12-hour sprint window for SharePoint Weekly Operating Pack and New-Hire Provisioning automation.</textarea>
+            </label>
+          </div>
+        </article>
+
+        <article class="board-card">
+          <div class="card-head">
+            <div>
+              <h2>Weekly Operating Pack Preview</h2>
+              <p class="card-desc">Ready for email, Slack, SharePoint leadership packs, or PDF export.</p>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-copy-pack" class="btn btn-brand" type="button">Copy operating pack</button>
+              <button id="btn-download-pack" class="btn btn-outline" type="button">Download Markdown</button>
+              <button id="btn-print-pack" class="btn btn-outline" type="button">Print / Save PDF</button>
+            </div>
+          </div>
+          <pre id="pack-preview" class="pack-document"></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 4: HOW TO USE -->
+    <section id="panel-guide" class="board-panel" role="tabpanel" aria-labelledby="tab-guide" hidden>
+      <article class="board-card">
+        <h2>How to Use This Planner in 2 Minutes</h2>
+        <p class="guide-lead">
+          IT and operations teams juggle urgent service tickets alongside manual spreadsheets that eat hours every week. This workspace connects standard ITIL ticket prioritization with automation payback math and a ready-to-send leadership pack.
+        </p>
+
+        <div class="guide-cards">
+          <div class="guide-card">
+            <span class="guide-step-num">1</span>
+            <h3>Score &amp; Track Incidents</h3>
+            <p>Open <strong>Incident &amp; SLA Board</strong>, set Business Impact and Urgency to compute an instant <code>P1</code> to <code>P4</code> SLA target, log new tickets, or click any colored Status cell to update resolution metrics live.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step-num">2</span>
+            <h3>Prioritize Automation ROI</h3>
+            <p>Switch to <strong>Automation ROI</strong> to inspect the 2x2 Impact vs. Effort scatter plot. Click any workflow dot to inspect its monthly hours reclaimed and payback window in weeks.</p>
+          </div>
+          <div class="guide-card">
+            <span class="guide-step-num">3</span>
+            <h3>Publish Your Weekly Pack</h3>
+            <p>Open <strong>Weekly Operating Pack</strong> to combine live queue SLA performance, open high-priority risks, and top automation candidates into a single executive summary.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="board-card">
+        <h2>Plain-English Glossary</h2>
+        <div class="glossary-grid">
+          <div class="glossary-card">
+            <h4>Impact x Urgency (ITIL Priority)</h4>
+            <p><strong>Impact</strong> is how many people are blocked (Individual vs. Company-Wide). <strong>Urgency</strong> is how fast work stops. Multiplying them prevents everything from being marked Urgent.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>First-Contact Resolution (FCR)</h4>
+            <p>The percentage of incidents solved cleanly on the first interaction without escalations or back-and-forth handoffs.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Mean Time to Resolve (MTTR)</h4>
+            <p>Average elapsed hours from ticket creation to closure across resolved incidents.</p>
+          </div>
+          <div class="glossary-card">
+            <h4>Quick Wins vs. Strategic Bets</h4>
+            <p>Processes with high monthly hours saved and low build effort (under 2.5 effort score) are <strong>Quick Wins</strong> you should automate first for rapid payback.</p>
+          </div>
+        </div>
+
+        <div class="guide-buttons">
+          <button id="guide-go-sla" class="btn btn-brand" type="button">Open Incident &amp; SLA Board</button>
+          <button id="guide-go-automation" class="btn btn-outline" type="button">Open Automation ROI</button>
+          <button id="guide-go-pack" class="btn btn-outline" type="button">View Weekly Operating Pack</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Built by <strong>Ifeoluwa Aluko</strong> for ITSM &amp; Business Operations Teams. All board edits stay locally in your browser.</span>
+      <nav class="footer-links" aria-label="Author links">
+        <a href="https://github.com/ifecode" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/ifeoluwa-aluko" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/Ifecode/itsm-sla-workflow-planner" target="_blank" rel="noopener noreferrer">Repository</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
