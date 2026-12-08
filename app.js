@@ -4,7 +4,7 @@ import {
   ROI_CURRENCIES,
   INITIAL_TICKETS,
   INITIAL_WORKFLOWS
-} from "./data.js?v=1";
+} from "./data.js?v=2";
 
 const STORAGE_KEY = "itsm_workflow_planner_v1";
 
@@ -339,8 +339,8 @@ function computeWorkflowMetrics(wf) {
   const weeklyHoursSaved = Math.max(hoursSavedMonth / 4.33, 0.05);
   const paybackWeeks = buildHours / weeklyHoursSaved;
 
-  // Impact score derived cleanly on 1..5 scale from monthly hours saved (12+ hrs/mo ~= 5.0)
-  const impactScore = Math.min(5, Math.max(1, Number((1 + (hoursSavedMonth / 3.2)).toFixed(2))));
+  // Impact score derived cleanly on 1..5 scale from monthly hours saved (5.2+ hrs/mo >= 3.0 high impact)
+  const impactScore = Math.min(5, Math.max(1, Number((1 + (hoursSavedMonth / 2.6)).toFixed(2))));
 
   let quadrant = "Defer";
   let quadrantKey = "defer";
@@ -398,7 +398,7 @@ function renderRoiMatrixSvg(enriched) {
   const H = 380;
   const padL = 56;
   const padR = 24;
-  const padT = 26;
+  const padT = 24;
   const padB = 46;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -422,29 +422,40 @@ function renderRoiMatrixSvg(enriched) {
     <line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="#C5C7D0" stroke-dasharray="4 4" />
     <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#D0D4E4" />
 
-    <text x="${padL + 10}" y="${padT + 18}" font-size="11" font-weight="700" fill="#00875A">QUICK WINS</text>
-    <text x="${midX + 10}" y="${padT + 18}" font-size="11" font-weight="700" fill="#8247D6">STRATEGIC BETS</text>
-    <text x="${padL + 10}" y="${midY + 18}" font-size="11" font-weight="700" fill="#0060B9">FILL-INS</text>
-    <text x="${midX + 10}" y="${midY + 18}" font-size="11" font-weight="700" fill="#676879">DEFER</text>
+    <text x="${padL + 10}" y="${padT + 16}" font-size="11" font-weight="700" fill="#00875A">QUICK WINS</text>
+    <text x="${padL + plotW - 10}" y="${padT + 16}" text-anchor="end" font-size="11" font-weight="700" fill="#8247D6">STRATEGIC BETS</text>
+    <text x="${padL + 10}" y="${padT + plotH - 10}" font-size="11" font-weight="700" fill="#0060B9">FILL-INS</text>
+    <text x="${padL + plotW - 10}" y="${padT + plotH - 10}" text-anchor="end" font-size="11" font-weight="700" fill="#676879">DEFER</text>
 
     <text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#676879">Implementation Effort (1 Easy to 5 Complex)</text>
     <text x="18" y="${padT + plotH / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#676879" transform="rotate(-90 18 ${padT + plotH / 2})">Operational Impact</text>
   `;
 
+  const placedLabels = [];
   enriched.forEach((item, idx) => {
-    const x = padL + ((item.m.effort - 1) / 4) * (plotW - 36) + 18;
-    const y = padT + (1 - (item.m.impactScore - 1) / 4) * (plotH - 36) + 18;
+    const x = padL + 24 + ((item.m.effort - 1) / 4) * (plotW - 48);
+    const y = padT + 30 + (1 - (item.m.impactScore - 1) / 4) * (plotH - 60);
     const fill = colorMap[item.m.quadrantKey];
     const isSel = state.selectedWorkflowId === item.wf.id;
-    const shortName = item.wf.name.length > 22 ? `${item.wf.name.slice(0, 21).trimEnd()}…` : item.wf.name;
-    const labelX = x > W - 150 ? x - 12 : x + 12;
-    const anchor = x > W - 150 ? "end" : "start";
+    const shortName = item.wf.name.length > 19 ? `${item.wf.name.slice(0, 18).trimEnd()}…` : item.wf.name;
+    const flipLeft = x > midX + 35;
+    const labelX = flipLeft ? x - 12 : x + 12;
+    const anchor = flipLeft ? "end" : "start";
+
+    let labelY = y + 4;
+    for (const prev of placedLabels) {
+      if (Math.abs(prev.x - labelX) < 125 && Math.abs(prev.y - labelY) < 16) {
+        labelY = prev.y + 15;
+      }
+    }
+    labelY = Math.min(padT + plotH - 22, Math.max(padT + 32, labelY));
+    placedLabels.push({ x: labelX, y: labelY });
 
     svg += `
       <g class="matrix-node" tabindex="0" role="button" data-wf-id="${escapeHtml(item.wf.id)}" aria-label="${escapeHtml(item.wf.name)}: ${escapeHtml(item.m.quadrant)}, ${item.m.hoursSavedMonth.toFixed(1)} hours per month">
         ${isSel ? `<circle cx="${x}" cy="${y}" r="14" fill="${fill}" opacity="0.2" />` : ""}
         <circle cx="${x}" cy="${y}" r="${isSel ? 9 : 7.5}" fill="${fill}" stroke="#FFFFFF" stroke-width="2" />
-        <text x="${labelX}" y="${y + 4}" text-anchor="${anchor}" font-size="11" font-weight="${isSel ? 700 : 600}" fill="#323338">${idx + 1}. ${escapeHtml(shortName)}</text>
+        <text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="${isSel ? 700 : 600}" fill="#323338">${idx + 1}. ${escapeHtml(shortName)}</text>
       </g>
     `;
   });
@@ -785,7 +796,7 @@ function bindEvents() {
     if (!wf) return;
     loadWorkflowIntoForm(wf);
     renderAutomationSection();
-    showToast(`Selected ${wf.name}`);
+    showToast(`Selected: ${wf.name}`);
   };
 
   els.roiMatrixSvg.addEventListener("click", (e) => {

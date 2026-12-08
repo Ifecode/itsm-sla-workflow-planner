@@ -164,12 +164,12 @@ export const INITIAL_WORKFLOWS = [
     name: "SharePoint Weekly Operating Pack Rollup",
     department: "Operations & Leadership",
     runsPerMonth: 4,
-    minutesPerRun: 95,
+    minutesPerRun: 110,
     peopleCount: 1,
     hourlyCostUsd: 24,
     coveragePct: 85,
     buildHours: 12,
-    effortScore: 2
+    effortScore: 1.5
   },
   {
     id: "wf-2",
